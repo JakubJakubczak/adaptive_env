@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-persistence-service
+  namespace: adaptive-env
+spec:
+  type: NodePort
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30083
+      name: http
+  selector:
+    app: alert-persistence
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-persistence
+  namespace: adaptive-env
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alert-persistence
+  template:
+    metadata:
+      labels:
+        app: alert-persistence
+    spec:
+      containers:
+        - name: alert-persistence
+          image: wiarr33/ae-alert-persistence:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: kafka:29092
+          envFrom:
+            - configMapRef:
+                name: adaptive-env-config
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
