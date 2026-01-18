@@ -32,6 +32,9 @@ done
 echo "▶ Starting Minikube (Docker driver)..."
 minikube start --driver=docker
 
+echo "▶ Ensuring Minikube has at least 2 nodes..."
+minikube node add
+
 echo "▶ Waiting for Kubernetes API..."
 kubectl wait --for=condition=Ready nodes --all --timeout=120s
 
@@ -62,5 +65,4 @@ echo "✅ Deployment complete"
 log "Current pod status"
 kubectl get pods -n "$NAMESPACE" -o wide
 
-log "To access services via localhost you need to tunnel the Minikube cluster. Use the following command in a separate terminal:"
-log "minikube tunnel"
+log "To access service you need to execute command: minikube service <SERVICE> -n adaptive-env:"
